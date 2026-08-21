@@ -176,7 +176,7 @@ call api_proc_create_table_field_instance(100030005,400, 'balance','Kontostand',
 call api_proc_create_table_field_instance(100030005,500, 'account_activity','Bewegungen', 'decimal',14,'{"disabled": true}', @out_value);
 call api_proc_create_table_field_instance(100030005,600, 'carry_over','Saldo', 'decimal',14,'{"disabled": false}', @out_value);
 call api_proc_create_table_field_instance(100030005,700, 'carry_over_on','Saldo am', 'datetime',9,'{"disabled": false}', @out_value);
-call api_proc_create_table_field_instance(100030005,800, 'is_creditcard','Kreditkarte?', 'int',1,'{"disabled": false}', @out_value);
+call api_proc_create_table_field_instance(100030005,800, 'is_creditcard','Kreditkarte?', 'int',19,'{"disabled": false}', @out_value);
 
 INSERT IGNORE INTO api_table(id,alias,table_name,id_field_name,id_field_type,desc_field_name,enable_audit_log,solution_id)
     VALUES
