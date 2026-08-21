@@ -69,12 +69,17 @@ CREATE TABLE IF NOT EXISTS bank_account(
     carry_over decimal(10,2) NOT NULL DEFAULT '0',
     carry_over_on datetime NULL,
     currency_id varchar(10) NOT NULL DEFAULT 'EUR',
+    is_creditcard smallint NOT NULL DEFAULT '0',
     PRIMARY KEY(id),
     FOREIGN KEY(currency_id) references bank_currency(id)
 )ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+ALTER TABLE bank_account ADD column IF NOT EXISTS is_creditcard smallint NOT NULL DEFAULT '0' AFTER currency_id;
+
+
 CREATE TABLE IF NOT EXISTS bank_item(
     id varchar(100) NOT NULL,
+    main_id varchar(100) NULL,
     auftragskonto varchar(100),
     buchungstag datetime,
     valutadatum datetime,
@@ -97,6 +102,7 @@ CREATE TABLE IF NOT EXISTS bank_item(
 )ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 ALTER TABLE bank_item ADD column IF NOT EXISTS kategorie varchar(100) AFTER kontonummer;
+ALTER TABLE bank_item ADD column IF NOT EXISTS main_id varchar(100) NULL AFTER id;
 
 
 CREATE TABLE IF NOT EXISTS bank_item_category_mapping(
@@ -124,6 +130,7 @@ INSERT IGNORE INTO api_table(id,alias,table_name,id_field_name,id_field_type,des
     (100030001,'bank_item','bank_item','id','string','verwendungszweck',-1,10003);
 
 call api_proc_create_table_field_instance(100030001,10, 'id','ID', 'string',1,'{"disabled": true}', @out_value);
+call api_proc_create_table_field_instance(100030001,15, 'main_id','Zugehörige ID', 'string',1,'{"disabled": false}', @out_value);
 call api_proc_create_table_field_instance(100030001,20,'auftragskonto','Auftragskonto','string',1,'{"disabled": true}', @out_value);
 call api_proc_create_table_field_instance(100030001,30, 'buchungstag','Buchungsdatum','datetime',9,'{"disabled": true}', @out_value);
 call api_proc_create_table_field_instance(100030001,40, 'valutadatum','Valutadatum','datetime',9,'{"disabled": true}', @out_value);
@@ -169,6 +176,7 @@ call api_proc_create_table_field_instance(100030005,400, 'balance','Kontostand',
 call api_proc_create_table_field_instance(100030005,500, 'account_activity','Bewegungen', 'decimal',14,'{"disabled": true}', @out_value);
 call api_proc_create_table_field_instance(100030005,600, 'carry_over','Saldo', 'decimal',14,'{"disabled": false}', @out_value);
 call api_proc_create_table_field_instance(100030005,700, 'carry_over_on','Saldo am', 'datetime',9,'{"disabled": false}', @out_value);
+call api_proc_create_table_field_instance(100030005,800, 'is_creditcard','Kreditkarte?', 'int',1,'{"disabled": false}', @out_value);
 
 INSERT IGNORE INTO api_table(id,alias,table_name,id_field_name,id_field_type,desc_field_name,enable_audit_log,solution_id)
     VALUES

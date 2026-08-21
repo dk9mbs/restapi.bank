@@ -1,6 +1,7 @@
 import hashlib
 
 from core.fetchxmlparser import FetchXmlParser
+from core.fetchsqlparser import FetchSqlParser
 from services.database import DatabaseServices
 from core import log
 from services.fetchxml import build_fetchxml_by_alias
@@ -34,7 +35,14 @@ def fn_line(context, line_json):
     fetchparser=FetchXmlParser(fetch,context)
     rs=DatabaseServices.exec(fetchparser, context,fetch_mode=0, run_as_system=False)
 
+    fetch = f"SELECT * FROM bank_account WHERE id='{line_json['account_id']}'"
+    fetchparser=FetchSqlParser(fetch, context)
+    rs_account=DatabaseServices.exec(fetchparser, context,fetch_mode=0, run_as_system=False)
+
     if rs.get_eof()==True:
+        if rs_account.get_result()[0]['is_creditcard']==-1:
+            line_json['main_id'] = line_json['Kontonummer']
+
         #donot print: error on server
         #print(f"New: {line_json}")
         fetch=build_fetchxml_by_alias(context,"bank_item",line_json['id'],line_json,type="insert")
