@@ -2,13 +2,17 @@ import hashlib
 import re
 import decimal
 
+#
+# Helper module (no execute): reads a CSV-MT940 export of the bank.
+# api is handed over to the callbacks fn_line(api, line) and fn_unique(api, line).
+#
 class CSVMT940Reader:
-    def __init__(self, context, content):
+    def __init__(self, api, content):
         self._lines=[]
         self._titles=[]
         self._count=0
         self._content=content
-        self._context=context
+        self._api=api
 
     def read(self, fn_line, fn_unique=None):
         content=self._content
@@ -21,8 +25,8 @@ class CSVMT940Reader:
                 self._titles.append(title.replace('/','_').replace('\"',''))
 
         y=1
-        while True:
-            tmp=content[y]
+        while y<len(content):
+            tmp=content[y].rstrip('\r')
             y+=1
             if tmp=='':
                 break
@@ -45,7 +49,7 @@ class CSVMT940Reader:
                 numericlist=['BETRAG']
 
                 if fn_unique!=None:
-                    fn_unique(self._context, line)
+                    fn_unique(self._api, line)
 
                 unique=""
                 for key, value in line.items():
@@ -58,23 +62,8 @@ class CSVMT940Reader:
 
                             unique=f"{unique}{replaced_val};"
 
-                #print(f"{line['Betrag']} {unique}")
                 line['id']=hashlib.sha256(bytearray(unique,'UTF-8')).hexdigest()
                 line['id_raw']=unique
-                print(unique)
-                fn_line(self._context, line)
+                fn_line(self._api, line)
                 self._count+=1
 
-
-
-if __name__=='__main__':
-    f=open('Migration_mysql.csv','r')
-
-    def fn_line(line_json):
-        print(line_json)
-
-    def fn_unique(titles, line_json):
-        return "test"
-
-    fr=CSVMT940Reader(f.read())
-    fr.read(fn_line, None)

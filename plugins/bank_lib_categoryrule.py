@@ -1,21 +1,14 @@
-import hashlib
-
-from core.fetchxmlparser import FetchXmlParser
-from services.database import DatabaseServices
-from core import log
-from services.fetchxml import build_fetchxml_by_alias
-from core.plugin import ProcessTools
-from core.file_system_tools import get_file_content
-
-from bank_lib_csvmt940 import CSVMT940Reader
-from bank_lib_account_tools import AccountTools
-
-
+#
+# Helper module (no execute): sets the category of the bank items
+# from the rules in bank_item_category_rule.
+# Gets the plugin facade api as parameter (restapi docs/plugin-api.md).
+#
 class CategoryRule(object):
-    def __init__(self, context):
-        self._context=context
+    def __init__(self, api):
+        self._api=api
 
     def execute(self):
+        api=self._api
 
         fetch=f"""
         <restapi type="select">
@@ -30,22 +23,20 @@ class CategoryRule(object):
             </select>
         </restapi>
         """
-        fetchparser=FetchXmlParser(fetch,self._context)
-        rs=DatabaseServices.exec(fetchparser, self._context,fetch_mode=0, run_as_system=True)
+        rs=api.db.fetchxml(fetch, run_as_system=True, fetch_mode=0)
 
         for category in rs.get_result():
             fetch=f"""
             <restapi type="update">
                 <table name="bank_item"/>
                 <fields>
-                    <field name="category_id" value="{category['category_id']}"/>
+                    <field name="category_id" value="{api.db.escape(category['category_id'])}"/>
                 </fields>
                 <filter type="and">
-                    <condition field="{category['field']}" value="{category['value']}" operator="{category['operator']}"/>
+                    <condition field="{api.db.escape(category['field'])}" value="{api.db.escape(category['value'])}" operator="{api.db.escape(category['operator'])}"/>
                 </filter>
             </restapi>
             """
-            fetchparser=FetchXmlParser(fetch,self._context)
-            DatabaseServices.exec(fetchparser, self._context,fetch_mode=0, run_as_system=True)
+            api.db.fetchxml(fetch, run_as_system=True, fetch_mode=0)
 
         rs.close()

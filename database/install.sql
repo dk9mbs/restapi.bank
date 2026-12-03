@@ -258,7 +258,7 @@ INSERT IGNORE INTO api_event_handler (id, plugin_module_name,publisher,event,typ
     VALUES (100030001, 'bank_plugin_import_csvmt940','textfileimport2_csvmt940','post','before',100,10003,-1,0);
 
 INSERT IGNORE INTO api_event_handler(id,plugin_module_name,publisher,event,type,solution_id,run_async)
-VALUES (100030002,'plugins.bank_plugin_set_category','$timer_every_ten_minutes','execute','after',10003,-1);
+VALUES (100030002,'bank_plugin_set_category','$timer_every_ten_minutes','execute','after',10003,-1);
 
 /*
 INSERT IGNORE INTO api_event_handler (id, plugin_module_name,publisher,event,type,sorting,solution_id,run_async, run_queue)
